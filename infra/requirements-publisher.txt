@@ -1,0 +1,4 @@
+# Local publisher only. Lambda uses Python's standard library and the managed AWS SDK.
+boto3[crt]==1.45.7
+oracledb==26.2.0
+python-dotenv==1.2.4

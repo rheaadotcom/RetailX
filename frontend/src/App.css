@@ -4,6 +4,8 @@
   padding: 0 24px 36px var(--rail);
 }
 .rx-shell.rx-expanded { --rail: 264px; }
+.rx-publication { padding: 8px 12px; font-size: 13px; text-align: center; color: var(--muted); background: var(--soft); margin-bottom: 12px; }
+.rx-publication strong { color: var(--text); }
 .rx-brand, .rx-header, .rx-breadcrumb, .rx-control, .rx-connection, .rx-item, .rx-settings h2, .rx-dialog form {
   display: flex;
   align-items: center;

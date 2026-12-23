@@ -25,8 +25,10 @@
 .rx-scroll :is(td,th):first-child { text-align:left }
 .rx-scroll th { font-size:12px; font-weight:500; color:var(--muted); background:var(--bg) }
 .rx-scroll span { display:inline-block; border-radius:20px; padding:4px 10px; font-size:12px; font-weight:550; color:var(--muted); background:var(--bg) }
-.rx-scroll [data-status=Verified] { color:#148747; background:#16a34a14 }
-.rx-scroll [data-status=Mismatch],.rx-scroll [data-status=Pending] { color:#c27e0b; background:#f59e0b17 }
+.rx-scroll [data-status=Verified] { color:#106b38; background:#16a34a14 }
+.rx-scroll [data-status=Mismatch],.rx-scroll [data-status=Pending] { color:#925300; background:#f59e0b17 }
+[data-theme=dark] .rx-scroll [data-status=Verified] { color:#6fe5a1 }
+[data-theme=dark] .rx-scroll :is([data-status=Mismatch],[data-status=Pending]) { color:#ffc76b }
 @media(max-width:850px) {
   .rx-stage { grid-template-columns:1fr }
   .rx-stages { grid-template-columns:repeat(4,1fr); row-gap:18px }

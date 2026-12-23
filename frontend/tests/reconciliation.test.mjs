@@ -18,6 +18,8 @@ test('warehouse matches the supplied reference snapshot', async () => {
   assert.equal(kpis.total_units_sold, 896023)
   assert.equal(kpis.net_revenue, 2141355216.98)
   assert.equal(kpis.gross_revenue, 2266047335.27)
+  assert.equal(kpis.total_discount, 124692118.29)
+  assert.equal(Math.round((kpis.gross_revenue - kpis.net_revenue) * 100), Math.round(kpis.total_discount * 100))
   const counts = Object.fromEntries(warehouse.map(row => [row.dataset, row.records]))
   assert.equal(counts.Sales, kpis.total_transactions)
   assert.equal(counts['Customer Activity'], 20000)

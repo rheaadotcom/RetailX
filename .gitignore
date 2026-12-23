@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!frontend/.env.production.example
 __pycache__/
 .pytest_cache/
 *.pyc

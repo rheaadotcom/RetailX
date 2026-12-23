@@ -101,8 +101,8 @@ function Trend({data,names,monthly=false}:{data:Point[],names:string[],monthly?:
 
 function Revenue({mode='Revenue trend'}:{mode?:string}) {
   const daily=useData('daily')
-  const monthly=useData('monthly')
   const [period, setPeriod]=useState('daily')
+  const monthly=useData('monthly', period==='monthly')
   const sales=mode==='Revenue trend'
   return <section className="rx-card">
     <div className="rx-heading"><h2>{mode}</h2>
@@ -112,7 +112,8 @@ function Revenue({mode='Revenue trend'}:{mode?:string}) {
     </div>
     {period==='monthly' ? <Result query={monthly}>{rows=><Trend monthly names={['Net revenue']} data={rows.map(r=>({time:r.sales_month,value:r.revenue}))}/>}</Result> :
       <Result query={daily}>{rows=>{
-        const selected=rows.slice(period==='daily'?0:-Number(period))
+        const end=Date.parse(rows[rows.length-1].sales_date.slice(0,10))
+        const selected=period==='daily' ? rows : rows.filter(r=>end-Date.parse(r.sales_date.slice(0,10)) < Number(period)*86400000)
         return <Trend names={sales?['Net revenue','Gross revenue']:[mode]} data={selected.map(r=>({
           time:r.sales_date,value:sales?r.net_revenue:mode==='Transactions'?r.transactions:Number((r.gross_revenue-r.net_revenue).toFixed(2)), second:r.gross_revenue
         }))}/>
@@ -133,7 +134,7 @@ function Ranking({product=false,full=false}:{product?:boolean,full?:boolean}) {
       const bars = rows.map(r=>({id:'store_id' in r?r.store_id:r.product_id,value:r[metric as 'revenue'|'transactions'|'units_sold']}))
         .sort((a,b)=>b.value-a.value).slice(0,full?12:6).map((r,i)=>({...r,fill:i===0?palette[0]:i<3?'#87BEFF':'#C4DEFF'}))
       return <>
-        <div className="rx-key">Top {bars.length} by {label(metric).toLowerCase()}</div>
+        <div className="rx-key">Top {bars.length} by {label(metric).toLowerCase()}{product && ' within the top '+rows.length+' by revenue'}</div>
         <div className="rx-plot">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <BarChart data={bars} margin={{top:6,right:0,left:0,bottom:0}}>
@@ -173,7 +174,8 @@ function Table({title,headers,rows,search,to}:{title:string,headers:string[],row
   const [sort,setSort]=useState({column:-1,direction:1})
   const data=rows.filter(r=>!term||String(r[1]).toLowerCase().includes(term.trim().toLowerCase()))
   if(sort.column>=0) data.sort((a,b)=>{
-    const x=a[sort.column], y=b[sort.column]
+    const numericPercent = (v:Value) => typeof v==='string' && /^-?\d+(\.\d+)?%$/.test(v) ? Number(v.slice(0,-1)) : v
+    const x=numericPercent(a[sort.column]), y=numericPercent(b[sort.column])
     return sort.direction*(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'en',{numeric:true}))
   })
   return <section className="rx-card rx-table">
@@ -227,7 +229,7 @@ function Channels({summary=false}:{summary?:boolean}){
 
 function Customers({summary=false}:{summary?:boolean}){
   const segments=useData('segments')
-  const activity=useData('activity')
+  const activity=useData('activity', !summary)
   const events=useData('events')
   const [type,setType]=useState('')
   return <>
@@ -248,6 +250,7 @@ function Customers({summary=false}:{summary?:boolean}){
       <Result query={segments}>{rows=><Ring title="RFM segments" unit="Customers" to={summary?'/customers':undefined} rows={rows.map(r=>({name:r.customer_segment,value:r.customers}))}/>}</Result>
     </div>
     {!summary&&<>
+      <p className="text-sm text-[var(--muted)]">Segment revenue excludes sales without an assigned customer.</p>
       <Result query={segments}>{rows=><Table title="Customer segments" headers={['Segment','Customers','Revenue','Avg. purchase frequency']} rows={rows.map(r=>[r.customer_segment,r.customers,r.revenue,r.avg_frequency])}/>}</Result>
       <Result query={activity}>{rows=><Table title="Activity summary" headers={['Event','Events','Unique customers']} rows={rows.map(r=>[label(r.event_type),r.total_events,r.unique_customers])}/>}</Result>
     </>}

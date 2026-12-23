@@ -11,7 +11,7 @@ import { Analytics } from './Analytics'
 import { Pipeline, Cloud as CloudPage } from './Platform'
 import { Landing } from './Landing'
 import { Brand } from './Brand'
-import { useData, baseURL, exportCsv } from './api'
+import { useData, baseURL, cloudMode, exportCsv } from './api'
 import './App.css'
 
 const pages = [
@@ -89,11 +89,25 @@ function ModuleSearch() {
 function Connection() {
   const { data, isPending, isError } = useData('health')
   const connected = !isError && data?.database_connected
-  const label = isPending ? 'Checking Oracle' : connected ? 'Oracle connected' : 'Oracle unavailable'
+  const source = data?.database || (cloudMode ? 'S3' : 'Oracle')
+  const label = isPending ? 'Checking '+source : !connected ? source+' unavailable'
+    : data?.stale ? 'Stale snapshot' : source+' connected'
   return <Link to="/settings" className="rx-connection" title={label} aria-label={label}>
-    <i style={{ background: isPending ? 'var(--muted)' : connected ? '#16A34A' : '#F59E0B' }} />
+    <i style={{ background: isPending ? 'var(--muted)' : connected && !data?.stale ? '#16A34A' : '#F59E0B' }} />
     <span>{label}</span>
   </Link>
+}
+
+function Publication() {
+  const health = useData('health', cloudMode)
+  if (!cloudMode) return null
+  if (health.isError) return <p role="alert" className="rx-publication">Publication status unavailable</p>
+  const snapshot = health.data
+  if (!snapshot?.published_at) return null
+  return <p className="rx-publication" role="status">
+    {snapshot.stale && <strong>Stale data · </strong>}
+    S3 snapshot published {new Date(snapshot.published_at).toLocaleString()}
+  </p>
 }
 
 function Actions({ page }: { page: string }) {
@@ -107,10 +121,15 @@ function Actions({ page }: { page: string }) {
     return () => clearTimeout(timer)
   }, [status])
   async function refresh() {
+    if (!navigator.onLine) {
+      setStatus('Offline. Reconnect to refresh data.')
+      return
+    }
     setRefreshing(true)
     try {
       await client.invalidateQueries({}, { throwOnError: true })
-      setStatus('Data refreshed')
+      setStatus(page === 'cloud' ? 'Connection checked. Cloud reports are saved snapshots.'
+        : page === 'pipeline' ? 'Warehouse refreshed. Stage reports are saved snapshots.' : 'Data refreshed')
     } catch {
       setStatus('Some data could not be refreshed')
     } finally { setRefreshing(false) }
@@ -118,13 +137,13 @@ function Actions({ page }: { page: string }) {
   async function download() {
     setSaving(true)
     try {
-      setStatus(await exportCsv(page) ? 'CSV downloaded' : 'No data available for export')
+      setStatus(await exportCsv(page))
     } catch {
       setStatus('Export failed. Please try again.')
     } finally { setSaving(false) }
   }
   return <>
-    <button className="rx-control" title="Refresh data" aria-label="Refresh data" disabled={refreshing} onClick={refresh}>
+    <button className="rx-control" title={page === 'cloud' ? 'Check connection' : 'Refresh data'} aria-label={page === 'cloud' ? 'Check connection' : 'Refresh data'} disabled={refreshing} onClick={refresh}>
       <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
     </button>
     {page !== 'settings' && <button className="rx-control rx-export" title="Export report as CSV"
@@ -222,6 +241,7 @@ function Dashboard() {
       </div>
     </dialog>
     <motion.main key={page} initial={{ opacity: 0.55 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}>
+      <Publication />
       {page === 'settings' ? <Preferences refresh={refresh} setRefresh={setRefresh} /> : page === 'cloud' ? <CloudPage /> :
         page === 'pipeline' ? <Pipeline /> : <Analytics page={page} />}
     </motion.main>
@@ -239,7 +259,7 @@ export default function App() {
   }, [])
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return <Routes>
-    <Route path="/" element={<Landing />} />
+    <Route path="/" element={<><Publication /><Landing /></>} />
     <Route path="*" element={<Dashboard />} />
   </Routes>
 }

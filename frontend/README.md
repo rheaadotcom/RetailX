@@ -18,7 +18,7 @@ npm ci
 npm run dev -- --host localhost --port 5173 --strictPort
 ```
 
-The default API origin is http://127.0.0.1:8000. To override it set VITE_API_BASE_URL in frontend/.env.local to an origin without /api. The backend must allow the frontend origin through CORS. Vite variables are public. Keep credentials on the server.
+Development defaults to http://127.0.0.1:8000. Production uses same-origin /api unless VITE_API_BASE_URL specifies an HTTPS origin without /api. Set VITE_DATA_MODE to local or cloud for the status and freshness display. See [deployment](../docs/deployment/AWS_DEPLOYMENT.md). Vite variables are public. Keep credentials on the server.
 
 ## Data boundaries
 
