@@ -12,3 +12,4 @@ logs/
 reports/
 node_modules/
 dist/
+data/cloud_export/
