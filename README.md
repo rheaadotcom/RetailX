@@ -57,10 +57,6 @@ The ETL pipeline extracts raw retail data, cleans and transforms it, and loads i
 
 ![Dashboard](docs/retailx/dashboard1440.png)
 
-### Mobile Experience
-
-![Mobile Dashboard](docs/retailx/dashboard390.png)
-
 ## Local Development
 
 Start the frontend:
