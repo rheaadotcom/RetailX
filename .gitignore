@@ -1,0 +1,14 @@
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+*.pyc
+data/raw/
+data/curated/
+data/quarantine/
+logs/
+reports/
+node_modules/
+dist/
