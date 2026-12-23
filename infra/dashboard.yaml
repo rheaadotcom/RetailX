@@ -1,0 +1,122 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: RetailX public aggregate read API using an existing private S3 bucket
+Parameters:
+  Bucket:
+    Type: String
+    AllowedPattern: '[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]'
+  ArtifactHash:
+    Type: String
+    AllowedPattern: '[0-9a-f]{64}'
+  WebOrigin:
+    Type: String
+    AllowedPattern: 'https://[a-zA-Z0-9.-]+(:[0-9]+)?'
+  StaleSeconds:
+    Type: Number
+    Default: 86400
+    MinValue: 60
+Resources:
+  FunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: '/aws/lambda/retailx-cloud-api'
+      RetentionInDays: 7
+  ApiLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: '/aws/apigateway/retailx-api'
+      RetentionInDays: 7
+  Reader:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ReadPublishedAggregates
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:s3:::${Bucket}/dashboard/latest.json'
+                  - !Sub 'arn:${AWS::Partition}:s3:::${Bucket}/dashboard/versions/*.json'
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt FunctionLog.Arn
+  Handler:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: retailx-cloud-api
+      Code:
+        S3Bucket: !Ref Bucket
+        S3Key: !Sub 'artifacts/retailx/${ArtifactHash}.zip'
+      Handler: cloud.handler.lambda_handler
+      Runtime: python3.12
+      Architectures: [arm64]
+      Role: !GetAtt Reader.Arn
+      MemorySize: 512
+      Timeout: 30
+      Environment:
+        Variables:
+          RETAILX_S3_BUCKET: !Ref Bucket
+          CACHE_SECONDS: '60'
+          STALE_SECONDS: !Ref StaleSeconds
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: retailx-api
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref WebOrigin
+          - 'http://localhost:5173'
+          - 'http://127.0.0.1:5173'
+          - 'https://*.amplifyapp.com'
+        AllowMethods: [GET]
+        AllowHeaders: [Accept, Content-Type]
+        ExposeHeaders: [X-RetailX-Stale, X-RetailX-Published-At, X-RetailX-Version]
+        MaxAge: 600
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt Handler.Arn
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 25000
+  ReadRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: 'GET /api/{proxy+}'
+      Target: !Sub 'integrations/${Integration}'
+  Invoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref Handler
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/GET/api/*'
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn: [ReadRoute, Invoke]
+    Properties:
+      ApiId: !Ref Api
+      StageName: '$default'
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 25
+        ThrottlingRateLimit: 10
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiLog.Arn
+        Format: '{"requestId":"$context.requestId","route":"$context.routeKey","status":"$context.status","latency":"$context.responseLatency"}'
+Outputs:
+  BaseURL:
+    Value: !GetAtt Api.ApiEndpoint
+  Release:
+    Value: !Ref ArtifactHash
