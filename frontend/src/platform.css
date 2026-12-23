@@ -1,0 +1,40 @@
+.rx-platform { display:grid; gap:14px; grid-template-columns:minmax(0,1fr) }
+.rx-platform section,.rx-architecture { padding:clamp(16px,2vw,26px); background:var(--card); border:1px solid var(--border); border-radius:15px }
+.rx-platform .rx-architecture { border:none; padding:0 }
+.rx-platform h2 { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:600; letter-spacing:-.03em }
+.rx-platform h2 svg { color:var(--blue); width:21px }
+.rx-platform p,.rx-architecture p { margin-top:7px; font-size:13px; line-height:1.6; color:var(--muted) }
+.rx-platform p button { color:var(--blue); font-weight:600 }
+.rx-stages { display:grid; grid-template-columns:repeat(7,1fr); margin:26px 0; gap:4px }
+.rx-stages button { position:relative; display:flex; flex-direction:column; gap:9px; align-items:center; font-size:12px; font-weight:550; color:var(--muted); cursor:pointer }
+.rx-stages button:not(:last-child):after { position:absolute; content:""; height:1px; background:var(--border); width:calc(100% - 44px); left:calc(50% + 24px); top:21px }
+.rx-stages span { display:grid; place-items:center; border-radius:50%; width:42px; height:42px; background:var(--bg); border:1px solid var(--border); transition:.15s }
+.rx-stages button:hover span { border-color:var(--blue) }
+.rx-stages button[aria-pressed=true] { color:var(--text) }
+.rx-stages button[aria-pressed=true] span { color:white; background:var(--blue); border-color:var(--blue); box-shadow:0 4px 12px #3788f835 }
+.rx-stage { display:grid; grid-template-columns:1fr 1.8fr; align-items:center; gap:24px; background:var(--bg); border-radius:12px; padding:20px }
+.rx-stage small,.rx-capabilities small,.rx-tech > small { font-size:11px; letter-spacing:.1em; font-weight:650; color:var(--blue); text-transform:uppercase }
+.rx-stage h3 { font-size:19px; font-weight:600; letter-spacing:-.03em; margin-top:4px }
+.rx-platform dl,.rx-stage dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr)); gap:22px 12px; margin-top:20px }
+.rx-stage dl { margin:0 }
+.rx-platform dt,.rx-stage dt { color:var(--muted); font-size:12px }
+.rx-platform dd,.rx-stage dd { margin-top:5px; font-size:20px; font-weight:550; letter-spacing:-.035em }
+.rx-scroll { margin-top:20px; overflow:auto }
+.rx-scroll table { width:100%; font-size:13px; border-collapse:collapse; font-variant-numeric:tabular-nums }
+.rx-scroll :is(td,th) { text-align:right; white-space:nowrap; padding:14px 12px; border-bottom:1px solid var(--border) }
+.rx-scroll :is(td,th):first-child { text-align:left }
+.rx-scroll th { font-size:12px; font-weight:500; color:var(--muted); background:var(--bg) }
+.rx-scroll span { display:inline-block; border-radius:20px; padding:4px 10px; font-size:12px; font-weight:550; color:var(--muted); background:var(--bg) }
+.rx-scroll [data-status=Verified] { color:#148747; background:#16a34a14 }
+.rx-scroll [data-status=Mismatch],.rx-scroll [data-status=Pending] { color:#c27e0b; background:#f59e0b17 }
+@media(max-width:850px) {
+  .rx-stage { grid-template-columns:1fr }
+  .rx-stages { grid-template-columns:repeat(4,1fr); row-gap:18px }
+  .rx-stages button:nth-child(4):after { display:none }
+}
+@media(max-width:540px) {
+  .rx-stages button { font-size:11px; line-height:1.3 }
+  .rx-stage { padding:14px }
+  .rx-stage dl { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .rx-stage dd { font-size:16px; overflow-wrap:anywhere }
+}

@@ -1,0 +1,45 @@
+.rx-home { background:radial-gradient(ellipse 70% 520px at 50% 520px,#3788f81a,transparent),var(--card); padding-inline:max(5vw,calc((100% - 1180px)/2)); color:var(--text) }
+.rx-home > header,.rx-home > footer,.rx-preview-title,.rx-links { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.rx-home > header,.rx-home > footer { padding-block:20px; font-size:14px }
+.rx-home > header { border-bottom:1px solid var(--border) }
+.rx-home > header nav { display:flex; gap:32px; color:var(--muted); font-weight:500 }
+.rx-home nav a:hover,.rx-capabilities a:hover,.rx-links a:hover,.rx-home footer a:not(.rx-brand):hover { color:var(--blue) }
+.rx-home .rx-launch,.rx-preview-title a,.rx-links a,.rx-home footer a:not(.rx-brand) { display:inline-flex; align-items:center; gap:7px; font-weight:550; font-size:14px }
+.rx-home .rx-launch { padding:13px 22px; border-radius:40px; background:var(--blue); color:white; box-shadow:0 4px 10px #3788f829; transition:.2s }
+.rx-home header .rx-launch { padding:10px 17px; font-size:13px; background:var(--text); color:var(--card); box-shadow:none }
+.rx-home .rx-launch:hover { transform:translateY(-2px); background:#206edb; color:white }
+.rx-hero { text-align:center; padding-block:clamp(52px,5vw,84px) 44px }
+.rx-hero h1 { font-size:clamp(34px,4.65vw,67px); font-weight:600; line-height:1.08; letter-spacing:-.065em; text-wrap:balance; margin:0 }
+.rx-hero h1 span { color:var(--blue) }
+.rx-hero p,.rx-capabilities p,.rx-tech>p { font-size:16px; color:var(--muted); line-height:1.6 }
+.rx-hero p { max-width:555px; margin:20px auto 25px; text-wrap:balance }
+.rx-preview { padding:clamp(10px,1.6vw,22px); background:var(--bg); border-radius:22px; border:1px solid var(--border); box-shadow:0 22px 70px -24px #26436940; scroll-margin-top:20px }
+.rx-preview-title { margin:0 2px 16px; font-size:20px; letter-spacing:-.035em; font-weight:600 }
+.rx-preview-title a { font-size:13px; color:var(--blue); letter-spacing:normal }
+.rx-capabilities { display:grid; grid-template-columns:1fr 1.2fr; gap:40px; padding-block:100px; border-bottom:1px solid var(--border) }
+.rx-capabilities h2,.rx-tech h2 { max-width:420px; font-weight:570; letter-spacing:-.055em; line-height:1.12; font-size:clamp(32px,3.2vw,46px); margin:14px 0 }
+.rx-capabilities a { display:flex; align-items:center; gap:20px; padding:20px 0; border-bottom:1px solid var(--border); transition:color .15s }
+.rx-capabilities a:first-child { padding-top:0 }
+.rx-capabilities a:last-child { border-bottom:none }
+.rx-capabilities a svg { color:var(--blue); flex-shrink:0 }
+.rx-capabilities a svg:last-child { margin-left:auto }
+.rx-capabilities strong { font-size:17px; letter-spacing:-.025em; font-weight:600 }
+.rx-capabilities p { margin-top:3px; font-size:14px }
+.rx-tech { padding-block:75px }
+.rx-tech h2 { max-width:none }
+.rx-tech .rx-architecture { margin:32px 0 22px; box-shadow:0 12px 50px -20px #2643692b }
+.rx-links { justify-content:flex-start; column-gap:30px; color:var(--blue) }
+.rx-links a:hover { text-decoration:underline }
+.rx-home > footer { border-top:1px solid var(--border); padding-block:30px; color:var(--muted) }
+@media(max-width:800px) {
+  .rx-home > header nav { display:none }
+  .rx-capabilities { grid-template-columns:1fr; gap:22px; padding-block:55px }
+  .rx-tech { padding-block:55px }
+}
+@media(max-width:520px) {
+  .rx-home header .rx-launch { padding:10px 12px; font-size:12px }
+  .rx-home .rx-preview-title { font-size:16px; margin:6px 2px 12px }
+  .rx-preview-title a { font-size:11px; gap:2px }
+  .rx-hero p { font-size:14px }
+  .rx-home footer span { order:3; width:100%; font-size:12px }
+}
